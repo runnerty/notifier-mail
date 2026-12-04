@@ -4,7 +4,7 @@
 
 Version for Runnerty 4.
 
-- **`@runnerty/module-core` 4** (interpreter 4): the notifications and the templates are interpreted with `@runnerty/interpreter-core` 4 (it is still a dependency: the templates are interpreted with the values of the notification, and module-core gives that to the executors only). The expressions keep their meaning. What comes from outside the plan (the output of a process, for example) is data: it reaches the mail as it is, without being interpreted.
+- **`@runnerty/module-core` 4** (interpreter 4): the notifications and the templates are interpreted with `@runnerty/interpreter-core` 4 (through module-core: `Notifier.paramsReplace`, with the `general.interpreter_max_size` of Runnerty, which it read at the root of the config, where it never is). The expressions keep their meaning. What comes from outside the plan (the output of a process, for example) is data: it reaches the mail as it is, without being interpreted.
 - **Written in TypeScript.** The package is compiled to CommonJS (`dist/`) and published with its declarations. It needs Runnerty 4, which loads a module by the `main` of its package.
 - It has tests now (`npm test`), with an SMTP server in the test and a fake of the SES client.
 - **Dependencies**: nodemailer 10 (was 6), `@aws-sdk/client-sesv2` 3.1184 (replaces `@aws-sdk/client-ses`, which nodemailer no longer uses). `@aws-sdk/credential-provider-node` is no longer a dependency: the SES client finds the credentials in the same way by itself (the environment, the shared files, the role of the instance or of the task...).

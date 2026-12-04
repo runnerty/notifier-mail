@@ -1,9 +1,8 @@
 import path = require('path');
 import fs = require('fs');
 import nodemailer = require('nodemailer');
-import interpreter = require('@runnerty/interpreter-core');
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
-import { Notifier } from '@runnerty/module-core';
+import { LITERAL_VALUES, Notifier } from '@runnerty/module-core';
 import type { Attachment, SendMailOptions, Transporter } from 'nodemailer';
 
 const fsp = fs.promises;
@@ -137,15 +136,8 @@ class mailNotifier extends Notifier<MailNotification> {
    * interpreted with the values of the event: what they have now is data, and it is used as it is.
    */
   async interpretTemplate(template: string, notification: MailNotification): Promise<string> {
-    const values: interpreter.Values = { ...notification };
-    values[interpreter.LITERAL_VALUES] = Object.keys(notification);
-    const maxSize = this.runtime.config?.interpreter_max_size;
-    return await interpreter.interpret(
-      template,
-      values,
-      maxSize ? { maxSize } : undefined,
-      this.runtime.config?.global_values
-    );
+    const values = { ...notification, [LITERAL_VALUES]: Object.keys(notification) };
+    return await this.paramsReplace(template, { useExtraValue: values });
   }
 }
 

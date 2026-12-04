@@ -29,7 +29,6 @@
   "homepage": "https://github.com/runnerty/notifier-mail#readme",
   "dependencies": {
     "@aws-sdk/client-sesv2": "~3.1184.0",
-    "@runnerty/interpreter-core": "file:../interpreter-core",
     "@runnerty/module-core": "file:../module-core",
     "nodemailer": "~10.6.3"
   },
