@@ -26,3 +26,5 @@ Version for Runnerty 4.
 - **Data is not interpreted twice.** The subject and the message were interpreted with the values of the event, and interpreted again in the template: an output of a process with `@ENV(...)` or `@GV(...)` in it was evaluated in the mail.
 - **A pooled transport (`?pool=true` in the URL of the transport, or `"pool": true`) is closed when the mail is sent.** Each notification left its connections to the SMTP server open.
 - The example config (`scaffold/config.json`) had a notifier with the type of the executor.
+- **The `ses` fields of a notification are sent also when the config has no `transport.ses`.** They were ignored without it.
+- **schema.json**: `to` can be a text, as the notifier takes it (the plan or the config was refused), and `cc` and `bcc` are described, in the notification and in the config.

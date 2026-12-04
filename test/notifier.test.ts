@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+// (ajv is here through eslint: it is only used by these tests, to check params as Runnerty does)
+import Ajv = require('ajv');
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 import MailNotifier = require('../src/index');
 import { startSmtp } from './smtp';
@@ -35,17 +37,20 @@ afterEach(() => {
 
 const sent = () => smtp.mails.splice(0);
 
-/** The config of the notifier (config.json: notifiers). */
-const config = (over: Record<string, unknown> = {}) => ({
-  id: 'mail_default',
-  type: '@runnerty-notifier-mail',
-  from: 'Runnerty <runnerty@example.test>',
-  to: ['ops@example.test'],
-  transport: { host: '127.0.0.1', port: smtp.port, secure: false, ignoreTLS: true },
-  templateDir,
-  template: 'alerts',
-  ...over
-});
+/** The config of the notifier (config.json: notifiers). A value that is undefined is a key that is not there. */
+const config = (over: Record<string, unknown> = {}) =>
+  Object.fromEntries(
+    Object.entries({
+      id: 'mail_default',
+      type: '@runnerty-notifier-mail',
+      from: 'Runnerty <runnerty@example.test>',
+      to: ['ops@example.test'],
+      transport: { host: '127.0.0.1', port: smtp.port, secure: false, ignoreTLS: true },
+      templateDir,
+      template: 'alerts',
+      ...over
+    }).filter(([, value]) => value !== undefined)
+  );
 
 /** A notifier as runnerty creates it, for a notification of the plan. */
 function build(notification: Record<string, unknown>, configOver: Record<string, unknown> = {}) {
@@ -217,6 +222,16 @@ describe('SES (a fake of the SESv2 client)', () => {
     assert.match(raw, /<h1>Chain LOAD failed<\/h1>/);
   });
 
+  test('the ses fields of a notification are sent, also without transport.ses', async () => {
+    const calls = fakeSes(async () => ({ MessageId: 'ses-message-id' }));
+    const { notifier, logs } = build({});
+    await notifier.send(
+      message({ transport: { service: 'SES', region: 'eu-west-1' }, ses: { ConfigurationSetName: 'alerts' } })
+    );
+    assert.deepEqual(logs, []);
+    assert.equal(calls[0].input.ConfigurationSetName, 'alerts');
+  });
+
   test('an error of SES is logged', async () => {
     fakeSes(async () => {
       throw Object.assign(new Error('Email address is not verified.'), { name: 'MessageRejected' });
@@ -232,5 +247,31 @@ describe('SES (a fake of the SESv2 client)', () => {
     await notifier.send(message({ transport: { service: 'SES' } }));
     assert.deepEqual(logs, [['error', 'Mail sender: Must indicate the region to use SES transport']]);
     assert.equal(calls.length, 0);
+  });
+});
+
+describe('schema', () => {
+  const root = path.join(__dirname, '..', '..');
+  const schema = JSON.parse(fs.readFileSync(path.join(root, 'schema.json'), 'utf8'));
+  const ajv = new Ajv({ allErrors: true });
+  const params = ajv.compile(schema.definitions.params);
+  const configSchema = ajv.compile(schema.definitions.config);
+
+  test('to, cc and bcc are a list or a text, in the notification and in the config', () => {
+    const notification = { id: 'mail_default', subject: 'x', message: 'x' };
+    assert.ok(params({ ...notification, to: ['a@example.test'], cc: ['b@example.test'], bcc: ['c@example.test'] }));
+    assert.ok(params({ ...notification, to: 'a@example.test', cc: '@GV(CC)' }), JSON.stringify(params.errors));
+    assert.ok(!params({ ...notification, to: 5 }));
+    const notifier = {
+      id: 'mail_default',
+      type: '@runnerty-notifier-mail',
+      transport: 'smtp://smtp.example.test',
+      templateDir: 'templates',
+      template: 'alerts'
+    };
+    assert.ok(configSchema({ ...notifier, to: 'a@example.test' }), JSON.stringify(configSchema.errors));
+    assert.ok(configSchema({ ...notifier, to: ['a@example.test'], bcc: ['c@example.test'] }));
+    assert.ok(!configSchema({ ...notifier, to: 5 }));
+    assert.ok(!configSchema({ ...notifier, bcc: 5 }));
   });
 });

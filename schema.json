@@ -37,7 +37,13 @@
           "type": "string"
         },
         "to": {
-          "type": "array"
+          "type": ["array", "string"]
+        },
+        "cc": {
+          "type": ["array", "string"]
+        },
+        "bcc": {
+          "type": ["array", "string"]
         }
       }
     },
@@ -52,7 +58,13 @@
           "type": "string"
         },
         "to": {
-          "type": "array"
+          "type": ["array", "string"]
+        },
+        "cc": {
+          "type": ["array", "string"]
+        },
+        "bcc": {
+          "type": ["array", "string"]
         },
         "attachments": {
           "type": "array",

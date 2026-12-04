@@ -32,7 +32,7 @@ interface MailNotification {
   subject?: string;
   message?: string;
   attachments?: Attachment[];
-  /** More fields of the call to SES for this mail (with transport.ses). */
+  /** More fields of the call to SES for this mail: over the ones of transport.ses. */
   ses?: Record<string, unknown>;
   [param: string]: unknown;
 }
@@ -109,7 +109,8 @@ class mailNotifier extends Notifier<MailNotification> {
         if (!transportParams.region) throw new Error('Must indicate the region to use SES transport');
         const sesClient = new SESv2Client({ region: transportParams.region });
         transport = nodemailer.createTransport({ SES: { sesClient, SendEmailCommand } });
-        if (transportParams.ses) {
+        // (the fields of the notification over the ones of the transport; either of them alone is enough)
+        if (transportParams.ses || notification.ses) {
           mailOptions.ses = sesV2Fields({ ...transportParams.ses, ...notification.ses });
         }
         try {
