@@ -330,6 +330,24 @@ describe('schema and scaffold', () => {
     assert.ok(!configSchema({ ...notifier, bcc: 5 }));
   });
 
+  // The README says that a notification (or the config) can carry `ses`; the schema did not have it.
+  test('ses is an object of SendEmail fields, in the notification and in the config', () => {
+    const notification = { id: 'mail_default', subject: 'x', message: 'x' };
+    assert.deepEqual(schema.definitions.params.properties.ses, { type: 'object' });
+    assert.deepEqual(schema.definitions.config.properties.ses, { type: 'object' });
+    assert.ok(params({ ...notification, ses: { EmailTags: [{ Name: 'a', Value: 'b' }] } }));
+    assert.ok(!params({ ...notification, ses: 'ConfigurationSetName' }));
+    const notifier = {
+      id: 'mail_default',
+      type: '@runnerty-notifier-mail',
+      transport: { service: 'SES', region: 'eu-west-1' },
+      templateDir: 'templates',
+      template: 'alerts'
+    };
+    assert.ok(configSchema({ ...notifier, ses: { ConfigurationSetName: 'alerts' } }));
+    assert.ok(!configSchema({ ...notifier, ses: 'alerts' }));
+  });
+
   test('the notifiers of the scaffold are valid, without params that the notifier does not have', () => {
     const scaffold = JSON.parse(fs.readFileSync(path.join(root, 'scaffold', 'config.json'), 'utf8'));
     assert.ok(scaffold.notifiers.length > 0);

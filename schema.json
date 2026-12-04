@@ -44,6 +44,9 @@
         },
         "bcc": {
           "type": ["array", "string"]
+        },
+        "ses": {
+          "type": "object"
         }
       }
     },
@@ -94,6 +97,9 @@
         },
         "message": {
           "type": "string"
+        },
+        "ses": {
+          "type": "object"
         }
       }
     }

@@ -28,5 +28,6 @@ Version for Runnerty 4.
 - The example config (`scaffold/config.json`) had a notifier with the type of the executor.
 - **The `ses` fields of a notification are sent also when the config has no `transport.ses`.** They were ignored without it.
 - **schema.json**: `to` can be a text, as the notifier takes it (the plan or the config was refused), and `cc` and `bcc` are described, in the notification and in the config.
+- **schema.json**: `ses` (more fields of `SendEmail` for the mail, with the SES transport) is in the notification and in the config, as the README says. Being an object is checked: a text is refused.
 - The example config (`scaffold/config.json`) had `"ejsRender": true` in its three notifiers: the notifier does not render EJS (it is a param of the mail executor), so it did nothing. The user of its transport URL was `my%mailsender.com`, which is not a valid URL: an `@` is written `%40`.
 - README: the sample writes the outputs of the process with `@HTMLESCAPE` in the message, which goes to the HTML of the mail as it is; the templates only see the notification (`@GV(subject)`, `@GV(message)`...), not the values of the event; a `to` in the config of the notifier wins over the one of a notification.
