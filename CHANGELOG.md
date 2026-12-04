@@ -1,0 +1,28 @@
+# @runnerty/notifier-mail changelog
+
+## 4.0.0 (unreleased)
+
+Version for Runnerty 4.
+
+- **`@runnerty/module-core` 4** (interpreter 4): the notifications and the templates are interpreted with `@runnerty/interpreter-core` 4 (it is still a dependency: the templates are interpreted with the values of the notification, and module-core gives that to the executors only). The expressions keep their meaning. What comes from outside the plan (the output of a process, for example) is data: it reaches the mail as it is, without being interpreted.
+- **Written in TypeScript.** The package is compiled to CommonJS (`dist/`) and published with its declarations. It needs Runnerty 4, which loads a module by the `main` of its package.
+- It has tests now (`npm test`), with an SMTP server in the test and a fake of the SES client.
+- **Dependencies**: nodemailer 10 (was 6), `@aws-sdk/client-sesv2` 3.1184 (replaces `@aws-sdk/client-ses`, which nodemailer no longer uses). `@aws-sdk/credential-provider-node` is no longer a dependency: the SES client finds the credentials in the same way by itself (the environment, the shared files, the role of the instance or of the task...).
+
+### Breaking changes
+
+- **SES is used through its API v2 (`SendEmail` of SESv2), as nodemailer 7 and newer do.** The config does not change (`"transport": { "service": "SES", "region": ... }`), but:
+  - the IAM policy of who sends needs the action `ses:SendEmail` (with the API v1 it was `ses:SendRawEmail`);
+  - the extra fields of `transport.ses` are the ones of [SendEmail of SESv2](https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_SendEmail.html). The names of SendRawEmail are still understood and translated: `Tags` → `EmailTags`, `FromArn` and `SourceArn` → `FromEmailAddressIdentityArn`, `ReturnPathArn` → `FeedbackForwardingEmailAddressIdentityArn`, `Source` → `FromEmailAddress` and `Destinations` → `Destination.ToAddresses` (`ConfigurationSetName` is the same).
+- **Node.js 20 or newer** (nodemailer 10).
+- Remote attachments (`path` or `href` with an `https://` URL) check the certificate of the server (nodemailer 9). Add `"tls": { "rejectUnauthorized": false }` to the attachment for a server with a certificate that is not valid.
+
+### Bug fixes
+
+- **A mail that cannot be sent is logged as an error.** The error was given to the notifier without saying that it was one, so nothing was logged; and it was written as `JSON.stringify` of the error, which loses its message.
+- **A template that cannot be read, or SES without a `region`, no longer leave an unhandled promise rejection** (which can stop Node.js): they are logged as errors.
+- **`disable: true` works.** It failed with `this.logger is not a function`.
+- **`maxConcurrents` applies, and `minInterval` counts from the end of the previous mail.** The notifier said that a mail was sent as soon as it started sending it, so the queue did not wait for it.
+- **Data is not interpreted twice.** The subject and the message were interpreted with the values of the event, and interpreted again in the template: an output of a process with `@ENV(...)` or `@GV(...)` in it was evaluated in the mail.
+- **A pooled transport (`?pool=true` in the URL of the transport, or `"pool": true`) is closed when the mail is sent.** Each notification left its connections to the SMTP server open.
+- The example config (`scaffold/config.json`) had a notifier with the type of the executor.

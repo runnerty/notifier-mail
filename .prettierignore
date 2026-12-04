@@ -1,4 +1,6 @@
 node_modules
+dist
+build
 .eslintignore
 .gitignore
 .prettierignore
@@ -8,3 +10,5 @@ LICENSE
 *.txt
 TODO
 .DS_Store
+# The mail templates are written as they are sent
+*.html

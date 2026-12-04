@@ -1,17 +1,22 @@
 {
   "name": "@runnerty/notifier-mail",
-  "version": "3.2.1",
+  "version": "4.0.0-alpha.0",
   "description": "Runnerty module: Mail notifier",
   "author": "Runnerty Tech",
   "license": "MIT",
-  "main": "index.js",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/runnerty/notifier-mail.git"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "eslint '**/*.js' && prettier --check '**'"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "test": "node -e \"require('node:fs').rmSync('build', { recursive: true, force: true })\" && tsc && node --test --test-timeout=30000 \"build/test/**/*.test.js\"",
+    "lint": "eslint . && prettier --check .",
+    "prepack": "npm run build",
+    "check-local-dependencies": "node -e \"const p=require('./package.json');const l=Object.entries(p.dependencies||{}).filter(([,v])=>/^(file|link):/.test(v));if(l.length){console.error('Not publishable: local dependencies '+l.map(([n,v])=>n+'@'+v).join(', '));process.exit(1)}\"",
+    "prepublishOnly": "npm run check-local-dependencies && npm run lint && npm test"
   },
   "keywords": [
     "runnerty",
@@ -23,16 +28,28 @@
   },
   "homepage": "https://github.com/runnerty/notifier-mail#readme",
   "dependencies": {
-    "@runnerty/interpreter-core": "~3.1.0",
-    "@runnerty/module-core": "~3.1.0",
-    "@aws-sdk/client-ses": "^3.67.0",
-    "@aws-sdk/credential-provider-node": "^3.67.0",
-    "nodemailer": "~6.7.3"
+    "@aws-sdk/client-sesv2": "~3.1184.0",
+    "@runnerty/interpreter-core": "file:../interpreter-core",
+    "@runnerty/module-core": "file:../module-core",
+    "nodemailer": "~10.6.3"
   },
   "devDependencies": {
-    "eslint": "^8.13.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-prettier": "^4.0.0",
-    "prettier": "^2.6.2"
-  }
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^9.1.2",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
+    "mailparser": "^3.15.2",
+    "prettier": "^3.10.2",
+    "smtp-server": "^3.21.9",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "files": [
+    "dist/",
+    "schema.json",
+    "scaffold/",
+    "CHANGELOG.md"
+  ]
 }

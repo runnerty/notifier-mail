@@ -12,7 +12,7 @@
 
 # Mail notifier for [Runnerty]:
 
-Email notification module with [ejs] template support.
+Email notification module with templates.
 
 ### Installation:
 
@@ -25,7 +25,7 @@ npm i @runnerty/notifier-mail
 You can also add modules to your project with [runnerty]
 
 ```bash
-npx runnerty add @runnerty/executor-mysql
+npx runnerty add @runnerty/notifier-mail
 ```
 
 This command installs the module in your project, adds example configuration in your [config.json] and creates an example plan of use.
@@ -33,7 +33,7 @@ This command installs the module in your project, adds example configuration in 
 If you have installed [runnerty] globally you can include the module with this command:
 
 ```bash
-runnerty add @runnerty/executor-mysql
+runnerty add @runnerty/notifier-mail
 ```
 
 ### Configuration sample:
@@ -51,8 +51,7 @@ Add in [config.json]:
       "transport": "smtps://my%40mail.com:mypass@smtp.mail.com/?pool=true",
       "templateDir": "/etc/runnerty/templates",
       "template": "alerts",
-      "to": ["to@mail.com"],
-      "ejsRender": true
+      "to": ["to@mail.com"]
     }
   ]
 }
@@ -85,7 +84,6 @@ Add in [config.json]:
           "cid": "cid_img_sample@runnerty.png"
         }
       ],
-      "ejsRender": true,
       "maxConcurrents": 2,
       "minInterval": 25
     }
@@ -93,7 +91,7 @@ Add in [config.json]:
 }
 ```
 
-To use AWS SES [transport]:
+To use AWS SES [transport] (with its API v2: the IAM policy needs the action `ses:SendEmail`; the names of the fields of SendRawEmail, as `Tags`, are also understood):
 
 ```json
 {
@@ -107,8 +105,8 @@ To use AWS SES [transport]:
         "service": "SES",
         "region": "us-east-1",
         "ses": {
-          // optional extra arguments for SendRawEmail
-          "Tags": [
+          // optional extra fields of SendEmail (SESv2)
+          "EmailTags": [
             {
               "Name": "tag_name",
               "Value": "tag_value"
@@ -117,10 +115,10 @@ To use AWS SES [transport]:
         }
       },
       "templateDir": "templates",
-      "template": "mail-notification",
-      "ejsRender": true
+      "template": "mail-notification"
     }
   ]
+}
 ```
 
 ### Plan sample:
@@ -150,4 +148,3 @@ Add in [plan.json]:
 [config.json]: http://docs.runnerty.io/config/
 [plan.json]: http://docs.runnerty.io/plan/
 [transport]: https://nodemailer.com/transports/ses/
-[ejs]: https://ejs.co

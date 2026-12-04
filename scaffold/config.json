@@ -45,7 +45,7 @@
     },
     {
       "id": "mail_sparkpost",
-      "type": "@runnerty-executor-mail",
+      "type": "@runnerty-notifier-mail",
       "from": "Runnerty <hello@runnerty.io>",
       "transport": {
         "host": "smtp.eu.sparkpostmail.com",
