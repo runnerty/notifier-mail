@@ -113,6 +113,61 @@ describe('SMTP', () => {
     assert.equal(mail.html, '<h1>ERROR - CHAIN LOAD</h1><p>ERROR: no file @GV(CHAIN_ID)</p>');
   });
 
+  test('the templates read the notification (subject, message...), not the values of the event', async () => {
+    sent();
+    fs.mkdirSync(path.join(templateDir, 'event'));
+    fs.writeFileSync(path.join(templateDir, 'event', 'html.html'), '<p>@GV(subject)</p><p>[@GV(CHAIN_ID)]</p>');
+    fs.writeFileSync(path.join(templateDir, 'event', 'text.txt'), '@GV(message)');
+    const { notifier } = build({ subject: 'Chain @GV(CHAIN_ID)', message: 'x' }, { template: 'event' });
+    await notifier.init();
+    await notifier.notificate({ CHAIN_ID: 'LOAD' });
+    await sleep(100);
+    const [mail] = sent();
+    // (the value of the event is in the subject, which the notification wrote; the template itself does not see it)
+    assert.equal(mail.html, '<p>Chain LOAD</p><p>[]</p>');
+  });
+
+  test('the sample of the README: @HTMLESCAPE writes the outputs of the process as text in the HTML', async () => {
+    sent();
+    const readme = fs.readFileSync(path.join(__dirname, '..', '..', 'README.md'), 'utf8');
+    const sample = /### Plan sample:[\s\S]*?```json\n([\s\S]*?)```/.exec(readme);
+    assert.ok(sample);
+    const { subject, message } = JSON.parse(sample[1]).notifications.on_fail[0];
+    const { notifier } = build({ subject, message });
+    await notifier.init();
+    await notifier.notificate({
+      PROCESS_ID: 'P1',
+      CHAIN_ID: 'LOAD',
+      PROCESS_EXEC_COMMAND_EXECUTED: 'cat <in> | load',
+      PROCESS_EXEC_ERR_OUTPUT: '<img src="http://x.test/a.png"> & @GV(CHAIN_ID)',
+      [LITERAL_VALUES]: ['PROCESS_EXEC_COMMAND_EXECUTED', 'PROCESS_EXEC_ERR_OUTPUT']
+    } as Record<string, unknown>);
+    await sleep(100);
+    const [mail] = sent();
+    assert.equal(mail.subject, 'ERROR - PROCESS P1 CHAIN LOAD');
+    assert.equal(
+      mail.html,
+      '<h1>ERROR - PROCESS P1 CHAIN LOAD</h1><p>CMD:<br> cat &lt;in&gt; | load<br>ERROR:<br>' +
+        '&lt;img src=&quot;http://x.test/a.png&quot;&gt; &amp; @GV(CHAIN_ID)</p>'
+    );
+  });
+
+  test('a `to` in the config of the notifier wins over the one of the notification', async () => {
+    sent();
+    const withBoth = build({ subject: 'x', message: 'x', to: ['plan@example.test'] });
+    await withBoth.notifier.init();
+    await withBoth.notifier.notificate({});
+    // Without it in the config, the one of the notification is who receives the mail:
+    const onlyPlan = build({ subject: 'x', message: 'x', to: ['plan@example.test'] }, { to: undefined });
+    await onlyPlan.notifier.init();
+    await onlyPlan.notifier.notificate({});
+    await sleep(150);
+    assert.deepEqual(
+      sent().map(mail => mail.envelope.to),
+      [['ops@example.test'], ['plan@example.test']]
+    );
+  });
+
   test('the queue of the notifier sends one mail at a time (maxConcurrents)', async () => {
     const slow = await startSmtp({ delayMs: 200 });
     try {
@@ -250,7 +305,7 @@ describe('SES (a fake of the SESv2 client)', () => {
   });
 });
 
-describe('schema', () => {
+describe('schema and scaffold', () => {
   const root = path.join(__dirname, '..', '..');
   const schema = JSON.parse(fs.readFileSync(path.join(root, 'schema.json'), 'utf8'));
   const ajv = new Ajv({ allErrors: true });
@@ -273,5 +328,18 @@ describe('schema', () => {
     assert.ok(configSchema({ ...notifier, to: ['a@example.test'], bcc: ['c@example.test'] }));
     assert.ok(!configSchema({ ...notifier, to: 5 }));
     assert.ok(!configSchema({ ...notifier, bcc: 5 }));
+  });
+
+  test('the notifiers of the scaffold are valid, without params that the notifier does not have', () => {
+    const scaffold = JSON.parse(fs.readFileSync(path.join(root, 'scaffold', 'config.json'), 'utf8'));
+    assert.ok(scaffold.notifiers.length > 0);
+    for (const notifier of scaffold.notifiers) {
+      assert.ok(configSchema(notifier), `${notifier.id}: ${JSON.stringify(configSchema.errors)}`);
+      // (the notifier does not render EJS: that is of the executor)
+      assert.equal(Object.hasOwn(notifier, 'ejsRender'), false, notifier.id);
+      if (typeof notifier.transport === 'string') {
+        assert.doesNotThrow(() => decodeURIComponent(new URL(notifier.transport).username), notifier.transport);
+      }
+    }
   });
 });

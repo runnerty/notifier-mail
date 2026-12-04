@@ -5,7 +5,7 @@
       "type": "@runnerty-notifier-mail",
       "disable": false,
       "from": "Runnerty Notificator <sample@runnerty.io>",
-      "transport": "smtp://my%mailsender.com:pass@smtp.host.com/?pool=true",
+      "transport": "smtp://my%40mailsender.com:pass@smtp.host.com/?pool=true",
       "bcc": ["mycc@mail.com"],
       "templateDir": "./templates",
       "template": "mail-notification",
@@ -15,8 +15,7 @@
           "path": "./templates/mail-notification/runnerty.png",
           "cid": "cidrunnerty@runnerty.png"
         }
-      ],
-      "ejsRender": true
+      ]
     },
     {
       "id": "mail_aws_ses",
@@ -40,8 +39,7 @@
           "path": "./templates/mail-notification/runnerty.png",
           "cid": "cidrunnerty@runnerty.png"
         }
-      ],
-      "ejsRender": true
+      ]
     },
     {
       "id": "mail_sparkpost",
@@ -67,8 +65,7 @@
           "cid": "cidrunnerty@runnerty.png"
         }
       ],
-      "template": "mail-notification",
-      "ejsRender": true
+      "template": "mail-notification"
     }
   ]
 }

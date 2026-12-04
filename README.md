@@ -132,12 +132,41 @@ Add in [plan.json]:
       {
         "id": "mail_error",
         "subject": "ERROR - PROCESS @GV(PROCESS_ID) CHAIN @GV(CHAIN_ID)",
-        "message": "CMD:<br> @GV(PROCESS_EXEC_COMMAND_EXECUTED)<br>ERROR:<br>@GV(PROCESS_EXEC_ERR_OUTPUT)"
+        "message": "CMD:<br> @HTMLESCAPE(@GV(PROCESS_EXEC_COMMAND_EXECUTED))<br>ERROR:<br>@HTMLESCAPE(@GV(PROCESS_EXEC_ERR_OUTPUT))"
       }
     ]
   }
 }
 ```
+
+### Values in the mail:
+
+The subject and the message of the notification are interpreted with the values of the event that is notified (`@GV(PROCESS_ID)`, `@GV(CHAIN_ID)`, `@GV(PROCESS_EXEC_ERR_OUTPUT)`...).
+
+The templates of the mail (`html.html` and `text.txt` in the folder `templateDir`/`template`) are interpreted afterwards, and they only see the notification and the config of its notifier: `@GV(subject)`, `@GV(message)`, `@GV(from)`, `@GV(to)`... and the global values. **A template does not see the values of the event**: `@GV(PROCESS_ID)` in a template is empty. Write those values in the subject or in the message of the notification (or in another param of it, which the template reads by its name).
+
+The message is written in the HTML of the mail as it is, so that it can have HTML of its own (the `<br>` of the sample). The outputs of a process are written as they are too: if they have HTML in them, the mail shows that HTML (an image that is loaded, a link, a broken layout). That is why the sample writes them with `@HTMLESCAPE`, which turns `&`, `<`, `>` and the quotes into HTML entities. The notifier does not render EJS (`ejsRender` is a param of the mail executor, not of this notifier).
+
+### Who receives the mail:
+
+`to`, `cc` and `bcc` are a list of addresses or a text with one or more of them (`"one@mail.com, other@mail.com"`). They can be written in the config of the notifier or in each notification, but **the config wins**: every param of the config of the notifier replaces the one of the notification with the same name (it is how Runnerty merges them, as in version 3). To choose who receives each notification, leave `to` out of the config of that notifier and write it in the notifications:
+
+```json
+{
+  "notifications": {
+    "on_fail": [
+      {
+        "id": "mail_error",
+        "to": ["team@mail.com"],
+        "subject": "ERROR - PROCESS @GV(PROCESS_ID) CHAIN @GV(CHAIN_ID)",
+        "message": "ERROR:<br>@HTMLESCAPE(@GV(PROCESS_EXEC_ERR_OUTPUT))"
+      }
+    ]
+  }
+}
+```
+
+With the SES transport, `ses` (in the config of the notifier, or in a notification of a notifier without it) gives more fields of `SendEmail` for the mail, over the ones of `transport.ses`.
 
 [runnerty]: https://www.runnerty.io
 [downloads-image]: https://img.shields.io/npm/dm/@runnerty/notifier-mail.svg
