@@ -33,10 +33,10 @@
     "nodemailer": "~10.6.3"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.7",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^9.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.0",
     "mailparser": "^3.15.2",
