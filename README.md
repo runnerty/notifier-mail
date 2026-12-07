@@ -149,7 +149,7 @@ The message is written in the HTML of the mail as it is, so that it can have HTM
 
 ### Who receives the mail:
 
-`to`, `cc` and `bcc` are a list of addresses or a text with one or more of them (`"one@mail.com, other@mail.com"`). They can be written in the config of the notifier or in each notification, but **the config wins**: every param of the config of the notifier replaces the one of the notification with the same name (it is how Runnerty merges them, as in version 3). To choose who receives each notification, leave `to` out of the config of that notifier and write it in the notifications:
+`to`, `cc` and `bcc` are a list of addresses or a text with one or more of them (`"one@mail.com, other@mail.com"`). They can be written in the config of the notifier, for every notification, and in each notification: **the notification wins**, param by param, over the config of the notifier (with Runnerty 4; in version 3 the config replaced them). A notification that must go to other people writes its own `to`:
 
 ```json
 {
@@ -166,7 +166,7 @@ The message is written in the HTML of the mail as it is, so that it can have HTM
 }
 ```
 
-With the SES transport, `ses` (in the config of the notifier, or in a notification of a notifier without it) gives more fields of `SendEmail` for the mail, over the ones of `transport.ses`.
+With the SES transport, `ses` (in the config of the notifier, or in a notification, which wins over the config) gives more fields of `SendEmail` for the mail, over the ones of `transport.ses`.
 
 [runnerty]: https://www.runnerty.io
 [downloads-image]: https://img.shields.io/npm/dm/@runnerty/notifier-mail.svg

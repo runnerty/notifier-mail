@@ -152,19 +152,20 @@ describe('SMTP', () => {
     );
   });
 
-  test('a `to` in the config of the notifier wins over the one of the notification', async () => {
+  test('a `to` in the notification wins over the one of the config of the notifier', async () => {
     sent();
+    // (module-core 4: the params of the notification win, key by key; in 3.x the config replaced them)
     const withBoth = build({ subject: 'x', message: 'x', to: ['plan@example.test'] });
     await withBoth.notifier.init();
     await withBoth.notifier.notificate({});
-    // Without it in the config, the one of the notification is who receives the mail:
-    const onlyPlan = build({ subject: 'x', message: 'x', to: ['plan@example.test'] }, { to: undefined });
-    await onlyPlan.notifier.init();
-    await onlyPlan.notifier.notificate({});
+    // Without it in the notification, the one of the config is who receives the mail:
+    const onlyConfig = build({ subject: 'x', message: 'x' });
+    await onlyConfig.notifier.init();
+    await onlyConfig.notifier.notificate({});
     await sleep(150);
     assert.deepEqual(
       sent().map(mail => mail.envelope.to),
-      [['ops@example.test'], ['plan@example.test']]
+      [['plan@example.test'], ['ops@example.test']]
     );
   });
 
