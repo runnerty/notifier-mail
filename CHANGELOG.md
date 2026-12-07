@@ -14,7 +14,7 @@ Version for Runnerty 4.
 - **SES is used through its API v2 (`SendEmail` of SESv2), as nodemailer 7 and newer do.** The config does not change (`"transport": { "service": "SES", "region": ... }`), but:
   - the IAM policy of who sends needs the action `ses:SendEmail` (with the API v1 it was `ses:SendRawEmail`);
   - the extra fields of `transport.ses` are the ones of [SendEmail of SESv2](https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_SendEmail.html). The names of SendRawEmail are still understood and translated: `Tags` → `EmailTags`, `FromArn` and `SourceArn` → `FromEmailAddressIdentityArn`, `ReturnPathArn` → `FeedbackForwardingEmailAddressIdentityArn`, `Source` → `FromEmailAddress` and `Destinations` → `Destination.ToAddresses` (`ConfigurationSetName` is the same).
-- **Node.js 20 or newer** (nodemailer 10).
+- **Node.js 24.15.0 or later** (`^24.15.0 || >=26.0.0`), as Runnerty 4 (nodemailer 10 needs 20): the package declares it in `engines`.
 - Remote attachments (`path` or `href` with an `https://` URL) check the certificate of the server (nodemailer 9). Add `"tls": { "rejectUnauthorized": false }` to the attachment for a server with a certificate that is not valid.
 
 ### Bug fixes
