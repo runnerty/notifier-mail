@@ -16,24 +16,24 @@ Email notification module with templates.
 
 ### Installation:
 
-Through NPM
+Through NPM. While Runnerty 4 is a prerelease, the version of the module for it is published with the tag `next`:
 
 ```bash
-npm i @runnerty/notifier-mail
+npm i @runnerty/notifier-mail@next
 ```
 
-You can also add modules to your project with [runnerty]
+You can also add modules to your project with the CLI of [runnerty] 4:
 
 ```bash
-npx runnerty add @runnerty/notifier-mail
+npx runnerty@next add @runnerty/notifier-mail@next
 ```
 
 This command installs the module in your project, adds example configuration in your [config.json] and creates an example plan of use.
 
-If you have installed [runnerty] globally you can include the module with this command:
+If you have installed [runnerty] globally (`npm i -g runnerty@next`) you can include the module with this command:
 
 ```bash
-runnerty add @runnerty/notifier-mail
+runnerty add @runnerty/notifier-mail@next
 ```
 
 ### Configuration sample:
