@@ -105,7 +105,6 @@ To use AWS SES [transport] (with its API v2: the IAM policy needs the action `se
         "service": "SES",
         "region": "us-east-1",
         "ses": {
-          // optional extra fields of SendEmail (SESv2)
           "EmailTags": [
             {
               "Name": "tag_name",
@@ -120,6 +119,8 @@ To use AWS SES [transport] (with its API v2: the IAM policy needs the action `se
   ]
 }
 ```
+
+`ses` is optional: the extra fields of SendEmail (SESv2), as `EmailTags`.
 
 ### Plan sample:
 
