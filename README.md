@@ -5,7 +5,7 @@
   <p align="center">Smart Processes Management</p>
 </p>
 
-[![NPM version][npm-image]][npm-url] [![Downloads][downloads-image]][npm-url] [![Dependency Status][david-badge]][david-badge-url]
+[![NPM version][npm-image]][npm-url] [![Downloads][downloads-image]][npm-url]
 <a href="#badge">
 <img alt="code style: prettier" src="https://img.shields.io/badge/code_style-prettier-ff69b4.svg">
 </a>
@@ -28,7 +28,7 @@ You can also add modules to your project with the CLI of [runnerty] 4:
 npx runnerty@next add @runnerty/notifier-mail@next
 ```
 
-This command installs the module in your project, adds example configuration in your [config.json] and creates an example plan of use.
+This command installs the module in your project, adds example configuration in your [config.json] and copies its example templates (`templates/mail-notification`).
 
 If you have installed [runnerty] globally (`npm i -g runnerty@next`) you can include the module with this command:
 
@@ -173,8 +173,6 @@ With the SES transport, `ses` (in the config of the notifier, or in a notificati
 [downloads-image]: https://img.shields.io/npm/dm/@runnerty/notifier-mail.svg
 [npm-url]: https://www.npmjs.com/package/@runnerty/notifier-mail
 [npm-image]: https://img.shields.io/npm/v/@runnerty/notifier-mail.svg
-[david-badge]: https://david-dm.org/runnerty/notifier-mail.svg
-[david-badge-url]: https://david-dm.org/runnerty/notifier-mail
 [config.json]: http://docs.runnerty.io/config/
 [plan.json]: http://docs.runnerty.io/plan/
 [transport]: https://nodemailer.com/transports/ses/
