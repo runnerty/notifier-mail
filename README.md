@@ -47,11 +47,11 @@ Add in [config.json]:
       "id": "mail_default",
       "type": "@runnerty-notifier-mail",
       "disable": false,
-      "from": "Runnerty <my@mail.com>",
-      "transport": "smtps://my%40mail.com:mypass@smtp.mail.com/?pool=true",
+      "from": "Runnerty <my@example.com>",
+      "transport": "smtps://my%40example.com:mypass@smtp.example.com/?pool=true",
       "templateDir": "/etc/runnerty/templates",
       "template": "alerts",
-      "to": ["to@mail.com"]
+      "to": ["to@example.com"]
     }
   ]
 }
@@ -64,10 +64,10 @@ Add in [config.json]:
       "id": "mail_default",
       "type": "@runnerty-notifier-mail",
       "disable": false,
-      "from": "Runnerty <my@mail.com>",
-      "to": ["NAME <to@mail.com>"],
+      "from": "Runnerty <my@example.com>",
+      "to": ["NAME <to@example.com>"],
       "transport": {
-        "host": "smtp.mailhost.com",
+        "host": "smtp.example.com",
         "port": 465,
         "secure": true,
         "auth": {
@@ -100,7 +100,7 @@ To use AWS SES [transport] (with its API v2: the IAM policy needs the action `se
       "id": "mail_aws_ses_role",
       "type": "@runnerty-notifier-mail",
       "from": "Runnerty <hello@runnerty.io>",
-      "to": ["Support <support@mail.com>"],
+      "to": ["Support <support@example.com>"],
       "transport": {
         "service": "SES",
         "region": "us-east-1",
@@ -150,7 +150,7 @@ The message is written in the HTML of the mail as it is, so that it can have HTM
 
 ### Who receives the mail:
 
-`to`, `cc` and `bcc` are a list of addresses or a text with one or more of them (`"one@mail.com, other@mail.com"`). They can be written in the config of the notifier, for every notification, and in each notification: **the notification wins**, param by param, over the config of the notifier (with Runnerty 4; in version 3 the config replaced them). A notification that must go to other people writes its own `to`:
+`to`, `cc` and `bcc` are a list of addresses or a text with one or more of them (`"one@example.com, other@example.com"`). They can be written in the config of the notifier, for every notification, and in each notification: **the notification wins**, param by param, over the config of the notifier (with Runnerty 4; in version 3 the config replaced them). A notification that must go to other people writes its own `to`:
 
 ```json
 {
@@ -158,7 +158,7 @@ The message is written in the HTML of the mail as it is, so that it can have HTM
     "on_fail": [
       {
         "id": "mail_error",
-        "to": ["team@mail.com"],
+        "to": ["team@example.com"],
         "subject": "ERROR - PROCESS @GV(PROCESS_ID) CHAIN @GV(CHAIN_ID)",
         "message": "ERROR:<br>@HTMLESCAPE(@GV(PROCESS_EXEC_ERR_OUTPUT))"
       }

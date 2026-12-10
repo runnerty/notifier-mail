@@ -362,3 +362,31 @@ describe('schema and scaffold', () => {
     }
   });
 });
+
+describe('the samples', () => {
+  // The README and the files that `runnerty add` copies named domains that exist and are of someone else
+  // (mail.com, mailsender.com, host.com): a sample that is run as it is must not reach them.
+  test('name no domain but the ones for examples, and the ones of the services they are of', () => {
+    const root = path.join(__dirname, '..', '..');
+    const allowed =
+      /(^|\.)(example\.(com|org)|github\.com|githubusercontent\.com|npmjs\.com|amazonaws\.com|sparkpostmail\.com|nodemailer\.com|w3\.org)$/;
+    const files = ['README.md'];
+    const folder = (dir: string): void => {
+      for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+        if (entry.isDirectory()) folder(path.join(dir, entry.name));
+        else if (/\.(json|md|txt|html|sql|js)$/.test(entry.name)) files.push(path.join(dir, entry.name));
+      }
+    };
+    folder('scaffold');
+    for (const file of files) {
+      // (an "@" in the user of a URL is written %40)
+      const text = fs.readFileSync(path.join(root, file), 'utf8').replaceAll('%40', '@');
+      const named = text.match(/[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org)\b/gi);
+      assert.deepEqual(
+        (named ?? []).filter(domain => !allowed.test(domain.toLowerCase())),
+        [],
+        file
+      );
+    }
+  });
+});
